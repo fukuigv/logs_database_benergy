@@ -1,0 +1,12 @@
+# Build-context hygiene shared by both images (Dockerfile = MinIO, Dockerfile.airflow).
+# `data/` is intentionally kept: the Airflow image needs data/autoX_fsae_v2.mf4 and
+# data/test-file.txt inside the build context.
+
+.venv
+.airflow
+**/__pycache__
+**/*.pyc
+.git
+logs
+.env
+.env.*

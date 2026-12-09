@@ -1,0 +1,27 @@
+# Secrets / local env
+.env
+.env.*
+
+# Python virtualenv
+.venv/
+
+# Airflow metadata, sqlite DB and logs (generated)
+.airflow/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Logs
+*.log
+logs/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS junk
+.DS_Store
+
+# NOTE: data/ is intentionally tracked (source CSV/MF4 + test fixture).

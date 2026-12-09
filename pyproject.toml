@@ -1,0 +1,20 @@
+[project]
+name = "benergy-logs-database"
+version = "0.1.0"
+description = "Benergy Racing telemetry medallion ETL (bronze/silver/gold) on MinIO, orchestrated by Airflow."
+# Airflow 3.4 does not support 3.15; the rest of the pipeline works on 3.15 but
+# the venv is pinned to 3.12 for Airflow.
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "apache-airflow~=3.4.0",
+    "asammdf>=8.8",
+    "minio>=7.2",
+    "numpy>=2.0",
+    "pandas>=3.0",
+    "pyarrow>=20.0",
+]
+
+[tool.uv]
+# Keep uv from trying to build/install the project itself: the scripts are
+# run directly and there are no packages here.
+package = false

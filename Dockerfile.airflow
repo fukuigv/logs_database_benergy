@@ -1,0 +1,37 @@
+# Airflow 3.4.0 image for the Benergy telemetry medallion pipeline.
+#
+# Airflow itself already ships in the base image; only the pipeline dependencies
+# are added, pinned to the versions resolved in uv.lock. The repo (scripts + data
+# + dags) is copied to /app, and Airflow's DAG folder is repointed at /app/dags so
+# the DAG sees REPO_DIR=/app and the scripts that sit next to it.
+#
+# No ENTRYPOINT/CMD override on purpose: compose supplies `standalone`. The
+# metadata database lives inside the container (ephemeral, no volume).
+#
+# root is only used for the /app copies and the DAG symlink; pip runs as the
+# `airflow` user because the base image rejects root pip ("You are running pip
+# as root"). Installs land in /home/airflow/.local, which is on that user's PATH.
+
+FROM docker.io/apache/airflow:3.4.0-python3.12
+
+USER root
+
+WORKDIR /app
+
+COPY --chown=airflow:root data /app/data
+COPY --chown=airflow:root ingest_to_bronze.py bronze_to_silver.py silver_to_gold.py minio_setup.py /app/
+COPY --chown=airflow:root dags /app/dags
+
+# Airflow discovers DAGs in /opt/airflow/dags; symlink it at the copied folder.
+RUN rm -rf /opt/airflow/dags && ln -s /app/dags /opt/airflow/dags
+
+USER airflow
+
+RUN pip install --no-cache-dir \
+        "pandas==3.1.2" \
+        "numpy==2.5.5" \
+        "asammdf==8.8.35" \
+        "minio==7.2.20" \
+        "pyarrow==26.0.1"
+
+EXPOSE 8080
