@@ -30,8 +30,15 @@ default_args = {
 
 
 def _command(script: str) -> str:
-    """Run a pipeline script from the repo root with Airflow's interpreter."""
-    return f"cd {shlex.quote(str(REPO_DIR))} && {shlex.quote(sys.executable)} {script}"
+    """Run a pipeline script from the repo root with Airflow's interpreter.
+
+    The stage scripts live in ``<repo>/src`` on the host but are flattened to
+    the image root (``/app``) at build time, so resolve whichever exists.
+    """
+    path = REPO_DIR / script
+    if not path.exists():
+        path = REPO_DIR / "src" / script
+    return f"cd {shlex.quote(str(REPO_DIR))} && {shlex.quote(sys.executable)} {shlex.quote(str(path))}"
 
 
 with DAG(
@@ -46,17 +53,17 @@ with DAG(
 ) as dag:
     ingest_to_bronze = BashOperator(
         task_id="ingest_to_bronze",
-        bash_command=_command("/src/ingest_to_bronze.py"),
+        bash_command=_command("ingest_to_bronze.py"),
     )
 
     bronze_to_silver = BashOperator(
         task_id="bronze_to_silver",
-        bash_command=_command("/src/bronze_to_silver.py"),
+        bash_command=_command("bronze_to_silver.py"),
     )
 
     silver_to_gold = BashOperator(
         task_id="silver_to_gold",
-        bash_command=_command("/src/silver_to_gold.py"),
+        bash_command=_command("silver_to_gold.py"),
     )
 
     ingest_to_bronze >> bronze_to_silver >> silver_to_gold
