@@ -25,3 +25,5 @@ logs/
 .DS_Store
 
 # NOTE: data/ is intentionally tracked (source CSV/MF4 + test fixture).
+
+AGENTS.md
