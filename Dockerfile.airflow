@@ -19,7 +19,7 @@ USER root
 WORKDIR /app
 
 COPY --chown=airflow:root data /app/data
-COPY --chown=airflow:root ingest_to_bronze.py bronze_to_silver.py silver_to_gold.py minio_setup.py /app/
+COPY --chown=airflow:root src/ingest_to_bronze.py src/bronze_to_silver.py src/silver_to_gold.py minio_setup.py /app/
 COPY --chown=airflow:root dags /app/dags
 
 # Airflow discovers DAGs in /opt/airflow/dags; symlink it at the copied folder.
